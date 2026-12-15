@@ -1784,7 +1784,7 @@
   <header class="navbar">
     <div class="container navbar-inner">
       <button type="button" class="brand" data-nav="landing" data-scroll="home">
-        <span class="brand-logo"><img src="logo.jpg" alt=""></span>
+        <span class="brand-logo" id="brandLogoWrap"><span class="brand-icon"><i data-lucide="sparkles" width="18" height="18"></i></span></span>
         <span>
           <span class="brand-title">AI Tech_Lab 4 U</span>
           <span class="brand-sub">Thumbnail Prompt Studio</span>
@@ -2566,7 +2566,10 @@
             <span class="section-eyebrow">Admin Control Center</span>
             <h2 style="font-size:24px;font-weight:800;margin-top:4px;">Payments, Users &amp; UPI Settings</h2>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-nav="dashboard">Back to My Dashboard</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="adminRefreshBtn" class="btn btn-soft btn-sm"><i data-lucide="refresh-cw" width="14" height="14"></i> Refresh</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-nav="dashboard">Back to My Dashboard</button>
+          </div>
         </div>
 
         <div class="admin-tabs">
@@ -2993,34 +2996,73 @@
         }
       }
 
-      async function fetchUserSessionAndProfile() {
+      async function fetchUserSessionAndProfile(explicitUser) {
         if (sb) {
-          const { data: { session } } = await sb.auth.getSession();
-          if (!session) {
+          let authUser = (explicitUser && typeof explicitUser === 'object') ? explicitUser : null;
+          let uid = typeof explicitUser === 'string' ? explicitUser : (authUser?.id || null);
+          if (!authUser) {
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session && !uid) {
+              state.user = null;
+              state.membership = null;
+              state.latestPayment = null;
+              return null;
+            }
+            authUser = session?.user || null;
+            uid = uid || authUser?.id || null;
+          }
+          if (!uid) {
             state.user = null;
             state.membership = null;
             state.latestPayment = null;
-            return;
+            return null;
           }
-          const uid = session.user.id;
+          const sessionEmail = (authUser?.email || '').toLowerCase();
+          const sessionName = authUser?.user_metadata?.full_name || sessionEmail.split('@')[0] || 'User';
+
           const [profRes, memRes, payRes] = await Promise.all([
-            sb.from('profiles').select('*').eq('id', uid).single(),
-            sb.from('membership').select('*').eq('user_id', uid).single(),
+            sb.from('profiles').select('id, full_name, email, role').eq('id', uid).maybeSingle(),
+            sb.from('membership').select('*').eq('user_id', uid).maybeSingle(),
             sb.from('payments').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(1),
           ]);
-          state.user = profRes.data || { id: uid, full_name: session.user.email, email: session.user.email, role: 'user' };
+
+          let prof = profRes.data;
+          if (profRes.error) {
+            console.error('Supabase profile fetch error:', profRes.error);
+            showToast('Profile error: ' + profRes.error.message, true);
+          } else if (!prof && sessionEmail) {
+            const byEmailRes = await sb.from('profiles').select('id, full_name, email, role').eq('email', sessionEmail).maybeSingle();
+            if (byEmailRes.data) {
+              prof = byEmailRes.data;
+              if (prof.id !== uid) {
+                console.warn('profiles.id does not match auth.users.id for', sessionEmail);
+              }
+            }
+          }
+
+          state.user = prof
+            ? {
+                ...prof,
+                full_name: prof.full_name || sessionName,
+                email: prof.email || sessionEmail,
+                role: (prof.role || 'user').trim().toLowerCase(),
+              }
+            : { id: uid, full_name: sessionName, email: sessionEmail, role: 'user' };
           state.membership = memRes.data || { access_status: 'unpaid', access_type: 'lifetime', expires_at: null };
           state.latestPayment = payRes.data?.[0] || null;
+          return state.user;
         } else {
           const u = demoStore.users.find((x) => x.id === demoStore.currentUserId);
           if (!u) {
             state.user = null;
             state.membership = null;
             state.latestPayment = null;
+            return null;
           } else {
-            state.user = { id: u.id, full_name: u.full_name, email: u.email, role: u.role };
+            state.user = { id: u.id, full_name: u.full_name, email: u.email, role: (u.role || 'user').toLowerCase() };
             state.membership = { access_status: u.access_status, access_type: 'lifetime', expires_at: null };
             state.latestPayment = u.payments[0] || null;
+            return state.user;
           }
         }
       }
@@ -3031,6 +3073,7 @@
       $('signupForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const errEl = $('signupError');
+        const submitBtn = $('signupSubmitBtn');
         errEl.classList.add('hidden');
 
         const name = $('signupName').value.trim();
@@ -3045,68 +3088,86 @@
         }
         if (pass !== confirm) return showFormErr(errEl, 'Passwords do not match.');
 
-        if (sb) {
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password: pass,
-            options: { data: { full_name: name } },
-          });
-          if (error) return showFormErr(errEl, error.message);
-          if (data.user && data.user.identities && data.user.identities.length === 0) {
-            return showFormErr(errEl, 'An account with this email already exists.');
+        submitBtn.disabled = true;
+        try {
+          if (sb) {
+            const { data, error } = await sb.auth.signUp({
+              email,
+              password: pass,
+              options: { data: { full_name: name } },
+            });
+            if (error) return showFormErr(errEl, error.message);
+            if (data.user && data.user.identities && data.user.identities.length === 0) {
+              return showFormErr(errEl, 'An account with this email already exists.');
+            }
+            if (!data.session) {
+              showToast('Account created! Verify your email, then log in to complete payment.');
+              navigate('login');
+              return;
+            }
+            await fetchUserSessionAndProfile(data.user);
+            renderNavbar();
+            showToast('Account created! Complete your one-time payment.');
+            navigate('payment');
+          } else {
+            if (demoStore.users.some((u) => u.email === email)) {
+              return showFormErr(errEl, 'An account with this email already exists.');
+            }
+            const hash = await sha256Hex(pass);
+            const newUser = {
+              id: 'demo-' + Date.now(),
+              full_name: name,
+              email,
+              passwordHash: hash,
+              role: 'user',
+              access_status: 'unpaid',
+              payments: [],
+            };
+            demoStore.users.push(newUser);
+            demoStore.currentUserId = newUser.id;
+            await fetchUserSessionAndProfile();
+            renderNavbar();
+            showToast('Account created! Complete your one-time payment.');
+            navigate('payment');
           }
-          await fetchUserSessionAndProfile();
-          renderNavbar();
-          showToast('Account created! Complete your one-time payment.');
-          navigate('payment');
-        } else {
-          if (demoStore.users.some((u) => u.email === email)) {
-            return showFormErr(errEl, 'An account with this email already exists.');
-          }
-          const hash = await sha256Hex(pass);
-          const newUser = {
-            id: 'demo-' + Date.now(),
-            full_name: name,
-            email,
-            passwordHash: hash,
-            role: 'user',
-            access_status: 'unpaid',
-            payments: [],
-          };
-          demoStore.users.push(newUser);
-          demoStore.currentUserId = newUser.id;
-          await fetchUserSessionAndProfile();
-          renderNavbar();
-          showToast('Account created! Complete your one-time payment.');
-          navigate('payment');
+        } finally {
+          submitBtn.disabled = false;
         }
       });
 
       $('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const errEl = $('loginError');
+        const submitBtn = $('loginSubmitBtn');
         errEl.classList.add('hidden');
         const email = $('loginEmail').value.trim().toLowerCase();
         const pass = $('loginPassword').value;
 
         if (!isValidEmail(email) || !pass) return showFormErr(errEl, 'Enter valid email and password.');
 
-        if (sb) {
-          const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-          if (error) return showFormErr(errEl, error.message);
-          await fetchUserSessionAndProfile();
+        submitBtn.disabled = true;
+        try {
+          if (sb) {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+            if (error) return showFormErr(errEl, error.message);
+            await fetchUserSessionAndProfile(data?.user);
+          } else {
+            const hash = await sha256Hex(pass);
+            const found = demoStore.users.find((u) => u.email === email && u.passwordHash === hash);
+            if (!found) return showFormErr(errEl, 'Invalid email or password.');
+            demoStore.currentUserId = found.id;
+            await fetchUserSessionAndProfile();
+          }
+
           renderNavbar();
           showToast('Logged in successfully!');
-          navigate('dashboard');
-        } else {
-          const hash = await sha256Hex(pass);
-          const found = demoStore.users.find((u) => u.email === email && u.passwordHash === hash);
-          if (!found) return showFormErr(errEl, 'Invalid email or password.');
-          demoStore.currentUserId = found.id;
-          await fetchUserSessionAndProfile();
-          renderNavbar();
-          showToast('Logged in successfully!');
-          navigate(found.role === 'admin' ? 'admin' : 'dashboard');
+          if (state.user?.role === 'admin') {
+            navigate('admin');
+          } else {
+            navigate('dashboard');
+          }
+        } finally {
+          submitBtn.disabled = false;
         }
       });
 
@@ -4060,7 +4121,7 @@
               ? 'Your account, payment verification status, and uploaded screenshots are secured using Supabase Authentication and Row Level Security.'
               : m === 'contact'
                 ? 'Need help with your lifetime membership or payment verification? Email <strong style="color:#4f46e5;">hello@aitechlab.studio</strong>.'
-                : 'Need any kind of other help? WhatsApp me: <strong style="color:#4f46e5;"><a href="https://wa.me/916307736145" target="_blank">Chat on WhatsApp</a></strong>';
+                : 'Need any kind of other help? WhatsApp me: <strong style="color:#4f46e5;"><a href="https://wa.me/916307736145" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></strong>';
 
           $('modalActions').innerHTML =
             '<button type="button" class="btn btn-primary btn-sm" id="mCloseOk">Close</button>';
@@ -4079,7 +4140,60 @@
       // =======================================================================
       // 14. INITIALIZATION
       // =======================================================================
+      $('adminRefreshBtn').addEventListener('click', () => {
+        loadAndRenderAdmin();
+        showToast('Refreshed user & payment list.');
+      });
+
+      if (sb) {
+        sb.auth.onAuthStateChange((event) => {
+          if (event === 'PASSWORD_RECOVERY') {
+            $('modalTitle').textContent = 'Set New Password';
+            $('modalBody').innerHTML = `
+              <div class="form-stack">
+                <p style="font-size:13px;color:var(--text-secondary);">Enter a new password (min 8 characters with letters &amp; numbers).</p>
+                <input id="newRecoveryPass" type="password" class="input-control" placeholder="New password" />
+                <div id="recoveryErr" class="error-msg hidden"></div>
+              </div>`;
+            $('modalActions').innerHTML = '<button type="button" class="btn btn-primary btn-sm" id="saveRecoveryBtn">Update Password</button>';
+            $('saveRecoveryBtn').onclick = async () => {
+              const np = $('newRecoveryPass').value;
+              if (np.length < 8 || !/[A-Za-z]/.test(np) || !/[0-9]/.test(np)) {
+                const re = $('recoveryErr');
+                re.textContent = 'Min 8 characters with letters and numbers.';
+                re.classList.remove('hidden');
+                return;
+              }
+              const { error } = await sb.auth.updateUser({ password: np });
+              if (error) {
+                const re = $('recoveryErr');
+                re.textContent = error.message;
+                re.classList.remove('hidden');
+                return;
+              }
+              $('modalBackdrop').classList.add('hidden');
+              showToast('Password updated! You can now log in.');
+              navigate('login');
+            };
+            $('modalBackdrop').classList.remove('hidden');
+          }
+        });
+      }
+
+      function loadCustomBrandLogo() {
+        const wrap = $('brandLogoWrap');
+        if (!wrap || ['about:', 'data:', 'blob:'].includes(window.location.protocol)) return;
+        const img = new Image();
+        img.alt = 'AI Tech_Lab 4 U';
+        img.onload = () => {
+          wrap.innerHTML = '';
+          wrap.appendChild(img);
+        };
+        img.src = 'logo.jpg';
+      }
+
       async function init() {
+        loadCustomBrandLogo();
         if (!isSupabaseConfigured) {
           $('envBanner').classList.remove('hidden');
           demoStore.users[0].passwordHash = await sha256Hex('Admin@1234');
