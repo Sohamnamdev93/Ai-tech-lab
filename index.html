@@ -63,8 +63,15 @@
       scroll-behavior: smooth;
     }
 
+    html {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
     body {
       font-family: var(--font-sans);
+      overflow-x: hidden;
+      max-width: 100%;
       background-color: var(--bg-page);
       color: var(--text-primary);
       line-height: 1.55;
@@ -756,10 +763,24 @@
       justify-content: space-between;
     }
 
+    .admin-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .table-wrap {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border-color);
       border-radius: 14px;
+    }
+
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .table-wrap table {
+        min-width: 720px;
+      }
     }
 
     table {
@@ -1694,8 +1715,6 @@
       padding: 16px;
     }
 
-    /* Modal Box */
-
     .modal-box {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
@@ -1746,15 +1765,46 @@
       }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 770px) {
+
+      .navbar {
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+
+      .navbar-inner {
+        height: 64px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
 
       .nav-links,
       .nav-cta-desktop {
-        display: none;
+        display: none !important;
       }
 
       .mobile-toggle {
-        display: inline-flex;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+
+      .mobile-menu {
+        max-height: calc(100dvh - 68px);
+        overflow-y: auto;
       }
 
       .form-grid-2,
@@ -1772,6 +1822,419 @@
 
       .about-box {
         padding: 24px;
+      }
+
+      .btn,
+      .mobile-toggle,
+      .segmented-btn,
+      .prompt-btn,
+      .env-demo-btn,
+      .mobile-menu .nav-link,
+      .modal-head .btn {
+        min-height: 44px;
+      }
+
+      .mobile-toggle {
+        min-width: 44px;
+        justify-content: center;
+      }
+
+      .input-control,
+      .select-control,
+      .textarea-control {
+        font-size: 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+
+      .container,
+      .container-narrow {
+        padding: 0 14px;
+      }
+
+      .brand {
+        min-width: 0;
+        gap: 8px;
+      }
+
+      .brand-title {
+        font-size: clamp(13.5px, 4.2vw, 16px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .brand-sub {
+        font-size: 10px;
+      }
+
+      .hero {
+        padding: 30px 0 42px;
+      }
+
+      .pill-badge {
+        font-size: 11px;
+        padding: 6px 12px;
+        white-space: normal;
+        text-align: center;
+        max-width: 100%;
+      }
+
+      .hero h1 {
+        font-size: clamp(24px, 7.2vw, 34px);
+      }
+
+      .hero-sub {
+        font-size: 15px;
+      }
+
+      .hero-cta-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .hero-cta-row .btn-lg {
+        width: 100%;
+      }
+
+      .preview-card {
+        padding: 16px;
+      }
+
+      .wizard-section {
+        padding: 36px 0 48px;
+      }
+
+      .wizard-card {
+        border-radius: 16px;
+      }
+
+      .wizard-topbar,
+      .stepper-wrap,
+      .wizard-body,
+      .wizard-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .wizard-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .segmented {
+        width: 100%;
+      }
+
+      .stepper-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .wizard-body {
+        padding-top: 18px;
+        padding-bottom: 20px;
+      }
+
+      .wizard-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .wizard-footer .btn {
+        width: 100%;
+      }
+
+      .upload-file-row {
+        flex-wrap: wrap;
+      }
+
+      .upload-file-name {
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      .results-header {
+        padding: 16px 14px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .results-actions {
+        width: 100%;
+      }
+
+      .results-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .prompt-card-head {
+        padding: 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .prompt-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .prompt-btn {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .prompt-card-body {
+        padding: 14px;
+      }
+
+      .prompt-text {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .prompt-footer-bar {
+        padding: 12px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .prompt-footer-bar .btn {
+        width: 100%;
+      }
+
+      .auth-wrap {
+        padding: 24px 0 40px;
+      }
+
+      .auth-card {
+        padding: 22px 16px;
+        border-radius: 16px;
+      }
+
+      .dash-wrap,
+      .payment-wrap,
+      .admin-wrap {
+        padding: 24px 0 48px;
+      }
+
+      .dash-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .dash-header .btn {
+        width: 100%;
+      }
+
+      .dash-card,
+      .payment-card,
+      .admin-card {
+        padding: 18px 14px;
+        border-radius: 16px;
+      }
+
+      .info-item-value {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      #dashActions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      #dashActions .btn {
+        width: 100%;
+      }
+
+      .qr-box {
+        padding: 16px 12px;
+      }
+
+      .qr-frame,
+      .qr-placeholder {
+        width: min(210px, 100%);
+        height: auto;
+        aspect-ratio: 1 / 1;
+      }
+
+      .upi-pill {
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+      }
+
+      #payUpiId {
+        overflow-wrap: anywhere;
+        word-break: break-all;
+      }
+
+      .admin-tabs {
+        gap: 8px;
+      }
+
+      .admin-tabs .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      .admin-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      #adminSearchInput {
+        max-width: 100% !important;
+        width: 100%;
+      }
+
+      .table-wrap {
+        border: none;
+        overflow: visible;
+      }
+
+      .table-wrap table,
+      .table-wrap tbody,
+      .table-wrap tr,
+      .table-wrap td {
+        display: block;
+        width: 100%;
+      }
+
+      .table-wrap thead {
+        display: none;
+      }
+
+      .table-wrap tr {
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+        background: var(--bg-surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .table-wrap td {
+        border-bottom: 1px solid #f1f5f9;
+        padding: 9px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        text-align: right;
+        min-width: 0;
+      }
+
+      .table-wrap td:first-child {
+        padding-top: 0;
+      }
+
+      .table-wrap td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .table-wrap td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .table-wrap td>* {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .table-wrap tr.empty-row td {
+        display: block;
+        text-align: center;
+      }
+
+      .table-wrap tr.empty-row td::before {
+        display: none;
+      }
+
+      .how-section,
+      .about-section {
+        padding: 40px 0;
+      }
+
+      .about-box {
+        padding: 20px 14px;
+        border-radius: 16px;
+      }
+
+      .about-stats {
+        gap: 10px;
+      }
+
+      .footer {
+        padding: 36px 0 24px;
+      }
+
+      .footer-links {
+        gap: 10px 16px;
+      }
+
+      .modal-backdrop {
+        padding: 12px;
+      }
+
+      .modal-box {
+        padding: 18px 14px;
+        max-height: calc(100dvh - 24px);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .modal-body {
+        overflow-y: auto;
+        max-height: 62dvh;
+      }
+
+      .modal-actions {
+        flex-wrap: wrap;
+      }
+
+      .modal-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .toast {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 380px) {
+
+      .brand-logo img,
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+      }
+
+      .about-stats {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -2916,7 +3379,7 @@
           admin: 'viewAdmin',
         };
         $(map[viewName]).classList.remove('hidden');
-        $('mobileMenu').classList.add('hidden');
+        setMobileMenuOpen(false);
 
         if (viewName === 'dashboard') renderDashboard();
         if (viewName === 'payment') renderPaymentPage();
@@ -3452,7 +3915,7 @@
         });
 
         if (!filtered.length) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">No matching users found.</td></tr>`;
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">No matching users found.</td></tr>`;
           return;
         }
 
@@ -3464,18 +3927,20 @@
             st === 'active' ? 'tag-green' : st === 'pending' ? 'tag-amber' : st === 'rejected' || st === 'revoked' ? 'tag-red' : 'tag-slate';
 
           tr.innerHTML = `
-            <td>
-              <strong style="display:block;">${escapeHtml(row.user.full_name)}</strong>
-              <span style="font-size:12px;color:#64748b;">${escapeHtml(row.user.email)}</span>
+            <td data-label="User">
+              <div style="min-width:0;">
+                <strong style="display:block;">${escapeHtml(row.user.full_name)}</strong>
+                <span style="font-size:12px;color:#64748b;word-break:break-word;">${escapeHtml(row.user.email)}</span>
+              </div>
             </td>
-            <td style="font-family:var(--font-mono);font-size:12px;">${pay ? escapeHtml(pay.utr_number) : '—'}</td>
-            <td>${pay ? `₹${pay.amount}` : '—'}</td>
-            <td>
+            <td data-label="UTR / ID" style="font-family:var(--font-mono);font-size:12px;">${pay ? escapeHtml(pay.utr_number) : '—'}</td>
+            <td data-label="Amount">${pay ? `₹${pay.amount}` : '—'}</td>
+            <td data-label="Screenshot">
               ${pay?.screenshot_url ? `<button type="button" class="btn btn-secondary btn-sm" data-view-shot="${escapeHtml(pay.screenshot_url)}">View</button>` : '<span style="color:#94a3b8;font-size:12px;">None</span>'}
             </td>
-            <td><span class="tag-chip ${chipClass}">${escapeHtml(st.toUpperCase())}</span></td>
-            <td>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <td data-label="Status"><span class="tag-chip ${chipClass}">${escapeHtml(st.toUpperCase())}</span></td>
+            <td data-label="Actions">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;">
                 ${pay && pay.status === 'pending' ? `
                   <button type="button" class="btn btn-success btn-sm" data-approve="${pay.id}">Approve</button>
                   <button type="button" class="btn btn-danger btn-sm" data-reject="${pay.id}">Reject</button>
@@ -3952,7 +4417,34 @@
         btn.addEventListener('click', () => navigate(btn.getAttribute('data-nav'), btn.getAttribute('data-scroll')));
       });
 
-      $('mobileMenuBtn').addEventListener('click', () => $('mobileMenu').classList.toggle('hidden'));
+      function setMobileMenuOpen(isOpen) {
+        const menu = $('mobileMenu');
+        const btn = $('mobileMenuBtn');
+        if (!menu || !btn) return;
+        menu.classList.toggle('hidden', !isOpen);
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+
+      $('mobileMenuBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isCurrentlyHidden = $('mobileMenu').classList.contains('hidden');
+        setMobileMenuOpen(isCurrentlyHidden);
+      });
+
+      document.addEventListener('click', (e) => {
+        const menu = $('mobileMenu');
+        const btn = $('mobileMenuBtn');
+        if (!menu || menu.classList.contains('hidden')) return;
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+          setMobileMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !$('mobileMenu').classList.contains('hidden')) {
+          setMobileMenuOpen(false);
+        }
+      });
 
       $('heroPrimaryCta').addEventListener('click', () => {
         if (state.user && state.membership?.access_status === 'active') {
