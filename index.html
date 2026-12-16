@@ -1784,7 +1784,8 @@
   <header class="navbar">
     <div class="container navbar-inner">
       <button type="button" class="brand" data-nav="landing" data-scroll="home">
-        <span class="brand-logo" id="brandLogoWrap"><span class="brand-icon"><i data-lucide="sparkles" width="18" height="18"></i></span></span>
+        <span class="brand-logo" id="brandLogoWrap"><span class="brand-icon"><i data-lucide="sparkles" width="18"
+              height="18"></i></span></span>
         <span>
           <span class="brand-title">AI Tech_Lab 4 U</span>
           <span class="brand-sub">Thumbnail Prompt Studio</span>
@@ -2567,7 +2568,8 @@
             <h2 style="font-size:24px;font-weight:800;margin-top:4px;">Payments, Users &amp; UPI Settings</h2>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="adminRefreshBtn" class="btn btn-soft btn-sm"><i data-lucide="refresh-cw" width="14" height="14"></i> Refresh</button>
+            <button type="button" id="adminRefreshBtn" class="btn btn-soft btn-sm"><i data-lucide="refresh-cw"
+                width="14" height="14"></i> Refresh</button>
             <button type="button" class="btn btn-secondary btn-sm" data-nav="dashboard">Back to My Dashboard</button>
           </div>
         </div>
@@ -3042,11 +3044,11 @@
 
           state.user = prof
             ? {
-                ...prof,
-                full_name: prof.full_name || sessionName,
-                email: prof.email || sessionEmail,
-                role: (prof.role || 'user').trim().toLowerCase(),
-              }
+              ...prof,
+              full_name: prof.full_name || sessionName,
+              email: prof.email || sessionEmail,
+              role: (prof.role || 'user').trim().toLowerCase(),
+            }
             : { id: uid, full_name: sessionName, email: sessionEmail, role: 'user' };
           state.membership = memRes.data || { access_status: 'unpaid', access_type: 'lifetime', expires_at: null };
           state.latestPayment = payRes.data?.[0] || null;
